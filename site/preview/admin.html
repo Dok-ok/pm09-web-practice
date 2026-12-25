@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Дашборд — CMS CYBER ARENA</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<div class="admin-layout">
+    <aside class="admin-side">
+        <a class="brand" href="#"><span class="brand-logo">🖥️</span><span>CYBER ARENA<small>CMS · панель управления</small></span></a>
+        <nav>
+            <a class="active" href="#">📊 Дашборд</a>
+            <a href="#">💰 Тарифы</a>
+            <a href="#">📰 Новости</a>
+            <a href="#">🗓️ Заявки</a>
+            <a href="#">🌐 Открыть сайт</a>
+            <a href="#">🚪 Выйти (admin)</a>
+        </nav>
+    </aside>
+    <main class="admin-main">
+        <h1>Дашборд</h1>
+        <div class="kpi-grid">
+            <div class="kpi"><b>5</b><span class="muted">тарифов</span></div>
+            <div class="kpi"><b>3</b><span class="muted">новостей</span></div>
+            <div class="kpi"><b>2</b><span class="muted">всего заявок</span></div>
+            <div class="kpi"><b>1</b><span class="muted">новых заявок</span></div>
+        </div>
+        <div class="panel">
+            <h2 class="mt-0">Последние заявки на бронирование</h2>
+            <table>
+                <thead><tr><th>Имя</th><th>Телефон</th><th>Зона</th><th>Дата</th><th>Время</th><th>Статус</th></tr></thead>
+                <tbody>
+                    <tr><td>Петров Пётр</td><td>+7 (901) 765-43-21</td><td>VIP-зона</td><td>17.12.2025</td><td>20:00–23:00</td><td><span class="badge badge-ok">confirmed</span></td></tr>
+                    <tr><td>Иванов Иван</td><td>+7 (900) 123-45-67</td><td>Общий зал</td><td>16.12.2025</td><td>18:00–21:00</td><td><span class="badge badge-new">new</span></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:16px"><a class="btn btn-outline btn-sm" href="#">Все заявки &rarr;</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

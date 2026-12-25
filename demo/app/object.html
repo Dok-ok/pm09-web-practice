@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Объект — Трекер веса</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">⚖️</span> Трекер веса</a>
+        <nav class="main-nav" id="nav"></nav>
+    </div>
+</header>
+<main class="container">
+    <p class="muted"><a href="dashboard.html">&larr; К моим объектам</a></p>
+    <div id="flash"></div>
+    <div id="content"></div>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 Трекер веса. Учебная практика ПМ.09, вариант 7. Демо-версия интерфейса.</p>
+        <p>Выполнил: Долгов Доминик Романович, группа 405.</p>
+    </div>
+</footer>
+<script src="chart.js"></script>
+<script src="store.js"></script>
+<script>
+    WT.renderNav();
+    var user = WT.requireAuth();
+    if (user) {
+        WT.showFlash('#flash');
+        var params = new URLSearchParams(location.search);
+        var objectId = Number(params.get('id'));
+        var obj = WT.getObject(objectId, user.id);
+        if (!obj) {
+            document.getElementById('content').innerHTML =
+                '<div class="alert alert-error">Объект не найден или недоступен.</div>' +
+                '<a class="btn btn-primary" href="dashboard.html">К моим объектам</a>';
+        } else {
+            renderPage();
+        }
+    }
+
+    function renderPage() {
+        var unit = obj.unit || 'kg';
+        document.title = obj.name + ' — Трекер веса';
+        document.getElementById('content').innerHTML =
+            '<div class="flex between">' +
+                '<h1 class="mt-0" id="obj-name"></h1>' +
+                '<button class="btn btn-danger btn-sm" id="del-object">Удалить объект</button>' +
+            '</div>' +
+            '<p class="muted" id="obj-meta"></p>' +
+            '<div class="card">' +
+                '<h2 class="mt-0">Динамика веса</h2>' +
+                '<div class="chart-wrap" id="weight-chart"></div>' +
+                '<p class="muted" id="chart-meta" style="margin-bottom:0"></p>' +
+            '</div>' +
+            '<div class="grid grid-2">' +
+                '<div class="card">' +
+                    '<h2 class="mt-0">История измерений</h2>' +
+                    '<div id="history"></div>' +
+                '</div>' +
+                '<div class="card">' +
+                    '<h2 class="mt-0">Добавить измерение</h2>' +
+                    '<form id="meas-form" novalidate>' +
+                        '<div class="form-group">' +
+                            '<label for="weight">Вес (' + unit + ')</label>' +
+                            '<input type="number" step="0.01" min="0.01" id="weight" name="weight" placeholder="72,00" required>' +
+                        '</div>' +
+                        '<div class="form-group">' +
+                            '<label for="d">Дата измерения</label>' +
+                            '<input type="date" id="d" name="date" required>' +
+                        '</div>' +
+                        '<div class="form-group">' +
+                            '<label for="note">Комментарий (необязательно)</label>' +
+                            '<input type="text" id="note" name="note" placeholder="Например, утром натощак">' +
+                        '</div>' +
+                        '<button class="btn btn-primary" type="submit">Сохранить измерение</button>' +
+                    '</form>' +
+                '</div>' +
+            '</div>';
+
+        document.getElementById('obj-name').textContent = obj.name;
+        document.getElementById('obj-meta').textContent =
+            'Единица измерения: ' + unit + ' · Целевой вес: ' + (obj.target != null ? WT.fmtNum(obj.target) + ' ' + unit : 'не задан');
+        document.getElementById('d').value = WT.todayIso();
+
+        document.getElementById('del-object').addEventListener('click', function () {
+            if (confirm('Удалить объект «' + obj.name + '» и все его измерения?')) {
+                WT.deleteObject(obj.id);
+                WT.setFlash('Объект «' + obj.name + '» удалён.');
+                location.href = 'dashboard.html';
+            }
+        });
+
+        document.getElementById('meas-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var weight = document.getElementById('weight').value;
+            var date = document.getElementById('d').value;
+            var note = document.getElementById('note').value;
+            if (!weight || Number(weight) <= 0) {
+                showError('Укажите положительное значение веса.');
+                return;
+            }
+            if (!date) {
+                showError('Укажите дату измерения.');
+                return;
+            }
+            WT.addMeasurement(obj.id, weight, date, note);
+            WT.setFlash('Измерение сохранено.');
+            location.reload();
+        });
+
+        document.getElementById('history').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-del-measurement]');
+            if (!btn) return;
+            if (confirm('Удалить это измерение?')) {
+                WT.deleteMeasurement(Number(btn.getAttribute('data-del-measurement')));
+                WT.setFlash('Измерение удалено.');
+                location.reload();
+            }
+        });
+
+        draw();
+    }
+
+    function showError(text) {
+        document.getElementById('flash').innerHTML = '<div class="alert alert-error">' + WT.esc(text) + '</div>';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function draw() {
+        var unit = obj.unit || 'kg';
+        var asc = WT.sortedAsc(WT.measurements(obj.id));
+        var labels = asc.map(function (m) { return WT.fmtDate(m.date); });
+        var values = asc.map(function (m) { return Number(m.weight); });
+
+        renderWeightChart(document.getElementById('weight-chart'), labels, values, { unit: unit });
+
+        if (asc.length > 1) {
+            var diff = asc[asc.length - 1].weight - asc[0].weight;
+            var sign = diff > 0 ? '+' : '';
+            document.getElementById('chart-meta').textContent =
+                'Изменение за период: ' + sign + WT.fmtNum(diff) + ' ' + unit +
+                ' (' + WT.fmtDate(asc[0].date) + ' — ' + WT.fmtDate(asc[asc.length - 1].date) + ').';
+        } else if (asc.length === 1) {
+            document.getElementById('chart-meta').textContent = 'Добавьте ещё одно измерение, чтобы увидеть динамику.';
+        } else {
+            document.getElementById('chart-meta').textContent = 'Добавьте первое измерение, чтобы построить график.';
+        }
+
+        var hist = document.getElementById('history');
+        if (!asc.length) {
+            hist.innerHTML = '<p class="muted">Измерений пока нет. Добавьте первое измерение в форме справа.</p>';
+            return;
+        }
+        var desc = asc.slice().reverse();
+        hist.innerHTML = '<table><thead><tr><th>Дата</th><th>Вес, ' + unit + '</th><th>Комментарий</th><th></th></tr></thead><tbody>' +
+            desc.map(function (m) {
+                return '<tr><td>' + WT.fmtDate(m.date) + '</td>' +
+                    '<td><b>' + WT.fmtNum(m.weight) + '</b></td>' +
+                    '<td class="muted">' + (m.note ? WT.esc(m.note) : '—') + '</td>' +
+                    '<td style="text-align:right"><button class="btn btn-ghost btn-sm" type="button" data-del-measurement="' + m.id + '" title="Удалить измерение">✕</button></td></tr>';
+            }).join('') +
+            '</tbody></table>';
+    }
+</script>
+</body>
+</html>

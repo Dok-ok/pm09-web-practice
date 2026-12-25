@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои объекты — Трекер веса</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">⚖️</span> Трекер веса</a>
+        <nav class="main-nav" id="nav"></nav>
+    </div>
+</header>
+<main class="container">
+    <div id="flash"></div>
+    <div class="flex between">
+        <h1 class="mt-0">Мои объекты наблюдения</h1>
+        <span class="muted" id="objects-count"></span>
+    </div>
+    <div class="grid grid-2">
+        <div id="objects-list"></div>
+        <div class="card">
+            <h2 class="mt-0">Новый объект</h2>
+            <form id="object-form" novalidate>
+                <div class="form-group">
+                    <label for="name">Название</label>
+                    <input type="text" id="name" name="name" placeholder="Например: Доминик" required>
+                </div>
+                <div class="form-group">
+                    <label for="target_weight">Целевой вес (необязательно)</label>
+                    <input type="number" step="0.1" min="0" id="target_weight" name="target_weight" placeholder="70">
+                </div>
+                <div class="form-group">
+                    <label for="unit">Единица измерения</label>
+                    <select id="unit" name="unit">
+                        <option value="kg">Килограммы (kg)</option>
+                        <option value="lb">Фунты (lb)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Создать объект</button>
+            </form>
+            <p class="muted" style="font-size:.86rem;margin-bottom:0">Данные демо хранятся только в этом браузере.</p>
+        </div>
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 Трекер веса. Учебная практика ПМ.09, вариант 7. Демо-версия интерфейса.</p>
+        <p>Выполнил: Долгов Доминик Романович, группа 405.</p>
+    </div>
+</footer>
+<script src="store.js"></script>
+<script>
+    WT.renderNav();
+    var user = WT.requireAuth();
+    if (user) {
+        WT.showFlash('#flash');
+        render();
+
+        document.getElementById('object-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var name = document.getElementById('name').value.trim();
+            var target = document.getElementById('target_weight').value;
+            var unit = document.getElementById('unit').value;
+            if (name.length < 2) {
+                showError('Укажите название объекта (не менее 2 символов).');
+                return;
+            }
+            if (target !== '' && (isNaN(Number(target)) || Number(target) <= 0)) {
+                showError('Целевой вес должен быть положительным числом.');
+                return;
+            }
+            WT.addObject(user.id, name, target, unit);
+            WT.setFlash('Объект «' + name + '» добавлен.');
+            location.reload();
+        });
+    }
+
+    function showError(text) {
+        document.getElementById('flash').innerHTML = '<div class="alert alert-error">' + WT.esc(text) + '</div>';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+        var objects = WT.objects(user.id);
+        var list = document.getElementById('objects-list');
+        document.getElementById('objects-count').textContent = 'Всего объектов: ' + objects.length;
+
+        if (!objects.length) {
+            list.innerHTML = '<div class="card"><h2 class="mt-0">Пока нет объектов</h2>' +
+                '<p class="muted">Создайте первый объект наблюдения в форме справа — например, «Я» или имя питомца.</p></div>';
+            return;
+        }
+
+        list.innerHTML = objects.map(function (o) {
+            var ms = WT.sortedAsc(WT.measurements(o.id));
+            var last = ms.length ? ms[ms.length - 1] : null;
+            var first = ms.length ? ms[0] : null;
+            var unit = o.unit || 'kg';
+            var html = '<div class="card">' +
+                '<div class="flex between">' +
+                '<h2 class="mt-0 mb-0">' + WT.esc(o.name) + '</h2>' +
+                '<span class="muted">' + ms.length + ' ' + plural(ms.length, 'измерение', 'измерения', 'измерений') + '</span>' +
+                '</div>';
+            if (last) {
+                html += '<p class="muted">Цель: ' + (o.target != null ? WT.fmtNum(o.target) + ' ' + unit : 'не задана') +
+                    ' &bull; Последнее: ' + WT.fmtDate(last.date) + '</p>' +
+                    '<div class="flex"><div><span class="muted">Текущий вес:</span> <b>' + WT.fmtNum(last.weight) + ' ' + unit + '</b></div>';
+                if (ms.length > 1) {
+                    var diff = last.weight - first.weight;
+                    var cls = diff < 0 ? 'badge-down' : diff > 0 ? 'badge-up' : 'badge-flat';
+                    var sign = diff > 0 ? '+' : '';
+                    html += '<span class="badge ' + cls + '">' + sign + WT.fmtNum(diff) + ' ' + unit + '</span>';
+                }
+                html += '</div>';
+            } else {
+                html += '<p class="muted">Цель: ' + (o.target != null ? WT.fmtNum(o.target) + ' ' + unit : 'не задана') +
+                    ' &bull; Измерений пока нет</p>';
+            }
+            html += '<p style="margin-top:14px">' +
+                '<a class="btn btn-ghost btn-sm" href="object.html?id=' + o.id + '">' +
+                (last ? 'Открыть график и измерения' : 'Добавить измерение') + '</a></p>' +
+                '</div>';
+            return html;
+        }).join('');
+    }
+
+    function plural(n, one, few, many) {
+        var m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return one;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+        return many;
+    }
+</script>
+</body>
+</html>

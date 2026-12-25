@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Панель администратора — CMS CYBER ARENA</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        .admin-side nav a { cursor: pointer; }
+        .admin-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; margin-bottom: 18px; }
+        .admin-form .form-group { margin: 0; }
+        .admin-form .btn { height: 44px; }
+        .demo-note { font-size: .85rem; color: var(--muted); margin: 0 0 18px; }
+        .btn-ghost { background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: rgba(255,255,255,.12); }
+        .btn-danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+        .btn-danger:hover { background: rgba(239,68,68,.3); }
+        table td { vertical-align: middle; }
+        select.status-select { background: #0d1523; color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+        .empty { color: var(--muted); padding: 18px 0; }
+        @media (max-width: 700px) { .admin-main { padding: 18px 14px; } table { display: block; overflow-x: auto; } }
+    </style>
+</head>
+<body class="admin">
+<div class="admin-layout">
+    <aside class="admin-side">
+        <a class="brand" href="index.html"><span class="brand-logo">🖥️</span><span>CYBER ARENA<small>CMS · панель управления</small></span></a>
+        <nav id="side-nav">
+            <a data-view="dashboard" class="active" href="#dashboard">📊 Дашборд</a>
+            <a data-view="tariffs" href="#tariffs">💰 Тарифы</a>
+            <a data-view="news" href="#news">📰 Новости</a>
+            <a data-view="bookings" href="#bookings">🗓️ Заявки</a>
+            <a href="index.html">🌐 Открыть сайт</a>
+            <a href="index.html">🚪 Выйти (admin)</a>
+        </nav>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-top">
+            <h1 id="page-title">Дашборд</h1>
+            <a class="btn btn-ghost btn-sm" href="index.html">← На сайт</a>
+        </div>
+        <p class="demo-note">Демо-версия CMS: изменения сохраняются в браузере (localStorage). В полной версии данные хранятся в MySQL.</p>
+        <div id="view"></div>
+    </main>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var KEY = 'cyberarena_cms_demo_v1';
+    var seed = {
+        tariffs: [
+            { id: 1, name: 'Стандарт', zone: 'Общий зал', price: 120, desc: 'Обычный ПК, монитор 24" 144 Гц', active: true },
+            { id: 2, name: 'STANDARD+', zone: 'Общий зал', price: 150, desc: 'Игровой ПК RTX 4060, монитор 27" 165 Гц', active: true },
+            { id: 3, name: 'VIP', zone: 'VIP-зона', price: 220, desc: 'RTX 4080, монитор 27" 240 Гц, кресло DXRacer', active: true },
+            { id: 4, name: 'BOOTCAMP', zone: 'Отдельная комната', price: 350, desc: 'Комната на 5 мест для тренировок команды', active: true },
+            { id: 5, name: 'Ночной пакет', zone: 'Общий зал', price: 80, desc: 'С 23:00 до 08:00 (цена за час)', active: true }
+        ],
+        news: [
+            { id: 1, title: 'Новые ПК в VIP-зоне', body: 'Завершили обновление VIP-зоны: новые ПК на RTX 4080 и мониторы 240 Гц.', date: '14.12.2025 18:00', published: true },
+            { id: 2, title: 'Скидка 20% студентам', body: 'По будням с 10:00 до 16:00 студентам скидка 20% на тарифы «Стандарт» и «STANDARD+».', date: '09.12.2025 10:00', published: true },
+            { id: 3, title: 'Турнир по CS2 на выходных', body: 'В субботу проводим турнир 5х5 по CS2. Призовой фонд — 10 000 руб.', date: '05.12.2025 12:00', published: true }
+        ],
+        bookings: [
+            { id: 1, name: 'Петров Пётр', phone: '+7 (901) 765-43-21', zone: 'VIP-зона', date: '17.12.2025', time: '20:00–23:00', status: 'confirmed', comment: '' },
+            { id: 2, name: 'Иванов Иван', phone: '+7 (900) 123-45-67', zone: 'Общий зал', date: '16.12.2025', time: '18:00–21:00', status: 'new', comment: 'Два места рядом' }
+        ]
+    };
+    var db;
+    try { db = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(JSON.stringify(seed)); }
+    catch (e) { db = JSON.parse(JSON.stringify(seed)); }
+    if (!db.tariffs) db = JSON.parse(JSON.stringify(seed));
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function nextId(arr) { return arr.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1; }
+    function formatDate(d) {
+        var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    var view = document.getElementById('view');
+    var title = document.getElementById('page-title');
+    var current = 'dashboard';
+
+    function statusBadge(st) {
+        var map = { 'new': ['badge-new', 'new'], 'confirmed': ['badge-ok', 'confirmed'], 'cancelled': ['badge-no', 'cancelled'] };
+        var m = map[st] || map['new'];
+        return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+    }
+
+    function renderDashboard() {
+        var newCount = db.bookings.filter(function (b) { return b.status === 'new'; }).length;
+        var html = '<div class="kpi-grid">' +
+            '<div class="kpi"><b>' + db.tariffs.length + '</b><span class="muted">тарифов</span></div>' +
+            '<div class="kpi"><b>' + db.news.length + '</b><span class="muted">новостей</span></div>' +
+            '<div class="kpi"><b>' + db.bookings.length + '</b><span class="muted">всего заявок</span></div>' +
+            '<div class="kpi"><b>' + newCount + '</b><span class="muted">новых заявок</span></div>' +
+            '</div>';
+        html += '<div class="panel"><h2 class="mt-0">Последние заявки на бронирование</h2>';
+        html += bookingsTable(db.bookings.slice(-4).reverse(), true);
+        html += '<p style="margin-top:16px"><button class="btn btn-outline btn-sm" data-go="bookings">Все заявки &rarr;</button></p></div>';
+        view.innerHTML = html;
+    }
+
+    function bookingsTable(list, compact) {
+        if (!list.length) return '<p class="empty">Заявок пока нет.</p>';
+        var h = '<table><thead><tr><th>Имя</th><th>Телефон</th><th>Зона</th><th>Дата</th><th>Время</th><th>Статус</th>' + (compact ? '' : '<th></th>') + '</tr></thead><tbody>';
+        list.forEach(function (b) {
+            h += '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.phone) + '</td><td>' + esc(b.zone) + '</td><td>' + esc(b.date) + '</td><td>' + esc(b.time) + '</td>';
+            if (compact) h += '<td>' + statusBadge(b.status) + '</td>';
+            else h += '<td><select class="status-select" data-status="' + b.id + '">' +
+                '<option value="new"' + (b.status === 'new' ? ' selected' : '') + '>new</option>' +
+                '<option value="confirmed"' + (b.status === 'confirmed' ? ' selected' : '') + '>confirmed</option>' +
+                '<option value="cancelled"' + (b.status === 'cancelled' ? ' selected' : '') + '>cancelled</option></select></td>' +
+                '<td><button class="btn btn-danger btn-sm" data-del-booking="' + b.id + '">Удалить</button></td>';
+            h += '</tr>';
+        });
+        return h + '</tbody></table>';
+    }
+
+    function renderTariffs() {
+        var h = '<div class="panel"><h2 class="mt-0">Управление тарифами</h2>' +
+            '<form class="admin-form" id="tariff-form">' +
+            '<div class="form-group"><label>Название</label><input name="name" type="text" required placeholder="Например, Premium"></div>' +
+            '<div class="form-group"><label>Зона</label><input name="zone" type="text" placeholder="Общий зал"></div>' +
+            '<div class="form-group"><label>Цена, ₽/час</label><input name="price" type="number" min="0" step="1" required placeholder="150"></div>' +
+            '<div class="form-group"><label>Описание</label><input name="desc" type="text" placeholder="Комплектация ПК"></div>' +
+            '<button class="btn btn-neon" type="submit">+ Добавить тариф</button></form>';
+        h += '<table><thead><tr><th>ID</th><th>Тариф</th><th>Зона</th><th>Цена</th><th>Описание</th><th>Статус</th><th></th></tr></thead><tbody>';
+        db.tariffs.forEach(function (t) {
+            h += '<tr><td>' + t.id + '</td><td><b>' + esc(t.name) + '</b></td><td>' + esc(t.zone) + '</td><td>' + t.price + ' ₽</td><td class="muted">' + esc(t.desc) + '</td>' +
+                '<td><button class="btn btn-sm ' + (t.active ? 'btn-ghost' : 'btn-outline') + '" data-toggle-tariff="' + t.id + '">' + (t.active ? 'опубликован' : 'скрыт') + '</button></td>' +
+                '<td><button class="btn btn-danger btn-sm" data-del-tariff="' + t.id + '">Удалить</button></td></tr>';
+        });
+        h += '</tbody></table></div>';
+        view.innerHTML = h;
+    }
+
+    function renderNews() {
+        var h = '<div class="panel"><h2 class="mt-0">Управление новостями</h2>' +
+            '<form class="admin-form" id="news-form" style="grid-template-columns:1fr 1fr auto">' +
+            '<div class="form-group"><label>Заголовок</label><input name="title" type="text" required placeholder="Название новости"></div>' +
+            '<div class="form-group"><label>Текст</label><input name="body" type="text" required placeholder="Короткое описание"></div>' +
+            '<button class="btn btn-neon" type="submit">+ Опубликовать</button></form>';
+        h += '<table><thead><tr><th>Дата</th><th>Заголовок</th><th>Текст</th><th>Статус</th><th></th></tr></thead><tbody>';
+        db.news.forEach(function (n) {
+            h += '<tr><td class="muted">' + esc(n.date) + '</td><td><b>' + esc(n.title) + '</b></td><td class="muted">' + esc(n.body) + '</td>' +
+                '<td><button class="btn btn-sm ' + (n.published ? 'btn-ghost' : 'btn-outline') + '" data-toggle-news="' + n.id + '">' + (n.published ? 'опубликовано' : 'черновик') + '</button></td>' +
+                '<td><button class="btn btn-danger btn-sm" data-del-news="' + n.id + '">Удалить</button></td></tr>';
+        });
+        h += '</tbody></table></div>';
+        view.innerHTML = h;
+    }
+
+    function renderBookings() {
+        view.innerHTML = '<div class="panel"><h2 class="mt-0">Заявки на бронирование</h2>' + bookingsTable(db.bookings.slice().reverse(), false) + '</div>';
+    }
+
+    var titles = { dashboard: 'Дашборд', tariffs: 'Тарифы', news: 'Новости', bookings: 'Заявки' };
+    function render(name) {
+        current = name;
+        title.textContent = titles[name];
+        document.querySelectorAll('#side-nav a[data-view]').forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('data-view') === name);
+        });
+        if (name === 'dashboard') renderDashboard();
+        else if (name === 'tariffs') renderTariffs();
+        else if (name === 'news') renderNews();
+        else renderBookings();
+    }
+
+    document.getElementById('side-nav').addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-view]');
+        if (!a) return;
+        e.preventDefault();
+        render(a.getAttribute('data-view'));
+    });
+
+    view.addEventListener('click', function (e) {
+        var t = e.target;
+        var go = t.closest('[data-go]');
+        if (go) { render(go.getAttribute('data-go')); return; }
+        var dt = t.closest('[data-del-tariff]');
+        if (dt) {
+            var id = +dt.getAttribute('data-del-tariff');
+            if (confirm('Удалить тариф?')) { db.tariffs = db.tariffs.filter(function (x) { return x.id !== id; }); save(); render(current); }
+            return;
+        }
+        var tt = t.closest('[data-toggle-tariff]');
+        if (tt) {
+            var id2 = +tt.getAttribute('data-toggle-tariff');
+            db.tariffs.forEach(function (x) { if (x.id === id2) x.active = !x.active; });
+            save(); render(current); return;
+        }
+        var dn = t.closest('[data-del-news]');
+        if (dn) {
+            var id3 = +dn.getAttribute('data-del-news');
+            if (confirm('Удалить новость?')) { db.news = db.news.filter(function (x) { return x.id !== id3; }); save(); render(current); }
+            return;
+        }
+        var tn = t.closest('[data-toggle-news]');
+        if (tn) {
+            var id4 = +tn.getAttribute('data-toggle-news');
+            db.news.forEach(function (x) { if (x.id === id4) x.published = !x.published; });
+            save(); render(current); return;
+        }
+        var dbt = t.closest('[data-del-booking]');
+        if (dbt) {
+            var id5 = +dbt.getAttribute('data-del-booking');
+            if (confirm('Удалить заявку?')) { db.bookings = db.bookings.filter(function (x) { return x.id !== id5; }); save(); render(current); }
+        }
+    });
+
+    view.addEventListener('change', function (e) {
+        var sel = e.target.closest('[data-status]');
+        if (!sel) return;
+        var id = +sel.getAttribute('data-status');
+        db.bookings.forEach(function (x) { if (x.id === id) x.status = sel.value; });
+        save();
+        render(current);
+    });
+
+    view.addEventListener('submit', function (e) {
+        if (e.target.id === 'tariff-form') {
+            e.preventDefault();
+            var f = e.target;
+            db.tariffs.push({
+                id: nextId(db.tariffs),
+                name: f.name.value.trim(),
+                zone: f.zone.value.trim() || 'Общий зал',
+                price: +f.price.value || 0,
+                desc: f.desc.value.trim(),
+                active: true
+            });
+            save(); render('tariffs');
+        } else if (e.target.id === 'news-form') {
+            e.preventDefault();
+            var nf = e.target;
+            db.news.push({
+                id: nextId(db.news),
+                title: nf.title.value.trim(),
+                body: nf.body.value.trim(),
+                date: formatDate(new Date()),
+                published: true
+            });
+            save(); render('news');
+        }
+    });
+
+    // поддержка хэша (#tariffs и т. п.)
+    function fromHash() {
+        var h = (location.hash || '#dashboard').slice(1);
+        render(titles[h] ? h : 'dashboard');
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+})();
+</script>
+</body>
+</html>

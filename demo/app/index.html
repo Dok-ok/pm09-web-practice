@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Главная — Трекер веса</title>
+    <meta name="description" content="Веб-приложение «Трекер веса»: дневник измерений, несколько объектов наблюдения и график динамики. Учебная практика ПМ.09.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">⚖️</span> Трекер веса</a>
+        <nav class="main-nav" id="nav"></nav>
+    </div>
+</header>
+<main class="container">
+    <section class="hero">
+        <h1>Следите за своим весом удобно</h1>
+        <p>Веб-приложение хранит измерения веса, полученные в разное время, строит графики
+           динамики и позволяет вести сразу несколько объектов наблюдения.</p>
+        <a class="btn btn-primary" id="start-btn" href="register.html">Начать бесплатно</a>
+    </section>
+    <div class="grid grid-3">
+        <div class="card">
+            <h3>🔐 Личный кабинет</h3>
+            <p class="muted">Регистрация и вход по e-mail. Все показатели привязаны к вашему аккаунту.</p>
+        </div>
+        <div class="card">
+            <h3>⚖️ Несколько объектов</h3>
+            <p class="muted">Ведите вес для себя, близких или питомцев — у каждого объекта своя цель и история.</p>
+        </div>
+        <div class="card">
+            <h3>📈 Наглядный график</h3>
+            <p class="muted">Динамика веса отображается графиком и таблицей с указанием прироста или снижения.</p>
+        </div>
+    </div>
+    <div class="alert alert-info" style="margin-top:22px">
+        Демо-версия: данные хранятся в вашем браузере (localStorage) и не отправляются на сервер.
+        Для быстрого входа используйте <b>demo@example.com</b> / <b>demo1234</b>.
+        Полная версия на PHP + MySQL — в папке <code>app/</code> репозитория.
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 Трекер веса. Учебная практика ПМ.09, вариант 7. Демо-версия интерфейса.</p>
+        <p>Выполнил: Долгов Доминик Романович, группа 405.</p>
+    </div>
+</footer>
+<script src="store.js"></script>
+<script>
+    WT.renderNav();
+    if (WT.currentUser()) {
+        var start = document.getElementById('start-btn');
+        start.href = 'dashboard.html';
+        start.textContent = 'Перейти к моим объектам';
+    }
+</script>
+</body>
+</html>

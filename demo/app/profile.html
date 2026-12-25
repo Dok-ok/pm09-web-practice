@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Профиль — Трекер веса</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">⚖️</span> Трекер веса</a>
+        <nav class="main-nav" id="nav"></nav>
+    </div>
+</header>
+<main class="container">
+    <h1 class="mt-0">Профиль</h1>
+    <div id="flash"></div>
+    <div class="grid grid-2">
+        <div class="card">
+            <h2 class="mt-0">Личные данные</h2>
+            <form id="profile-form" novalidate>
+                <div class="form-group">
+                    <label for="name">Имя</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" id="email" disabled>
+                </div>
+                <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+                <p class="muted">Смена пароля (заполните, только если хотите изменить):</p>
+                <div class="form-group">
+                    <label for="current_password">Текущий пароль</label>
+                    <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+                </div>
+                <div class="form-group">
+                    <label for="new_password">Новый пароль</label>
+                    <input type="password" id="new_password" name="new_password" autocomplete="new-password">
+                </div>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2 class="mt-0">Статистика аккаунта</h2>
+            <div id="stats"></div>
+        </div>
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 Трекер веса. Учебная практика ПМ.09, вариант 7. Демо-версия интерфейса.</p>
+        <p>Выполнил: Долгов Доминик Романович, группа 405.</p>
+    </div>
+</footer>
+<script src="store.js"></script>
+<script>
+    WT.renderNav();
+    var user = WT.requireAuth();
+    if (user) {
+        WT.showFlash('#flash');
+        document.getElementById('name').value = user.name;
+        document.getElementById('email').value = user.email;
+
+        var st = WT.stats(user.id);
+        document.getElementById('stats').innerHTML =
+            '<p>Объектов наблюдения: <b>' + st.objects + '</b></p>' +
+            '<p>Всего измерений: <b>' + st.measurements + '</b></p>' +
+            '<p class="muted">Дата регистрации: ' + WT.fmtDate(user.createdAt) + '</p>';
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('name').value;
+        var cur = document.getElementById('current_password').value;
+        var nw = document.getElementById('new_password').value;
+        var res = WT.updateProfile(user.id, name, cur, nw);
+        if (res.error) {
+            document.getElementById('flash').innerHTML = '<div class="alert alert-error">' + WT.esc(res.error) + '</div>';
+            return;
+        }
+        WT.setFlash('Профиль обновлён.');
+        location.reload();
+    });
+</script>
+</body>
+</html>

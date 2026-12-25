@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ПМ.09 · Веб-проекты Долгова Доминика</title>
+    <meta name="description" content="Учебная практика ПМ.09, вариант 7: сайт компьютерного клуба CYBER ARENA и веб-приложение «Трекер веса».">
+    <style>
+        :root {
+            --bg: #070b13;
+            --panel: #101827;
+            --line: rgba(255,255,255,.09);
+            --text: #e8eef8;
+            --muted: #93a4bd;
+            --cyan: #00e5ff;
+            --violet: #a855f7;
+            --green: #34d399;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(900px 500px at 85% -10%, rgba(168,85,247,.18), transparent 60%),
+                radial-gradient(900px 500px at 10% 0%, rgba(0,229,255,.14), transparent 60%),
+                var(--bg);
+            line-height: 1.6;
+        }
+        .wrap { width: min(1160px, 92%); margin: 0 auto; }
+        header.top {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 0; gap: 16px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .4px; }
+        .brand-mark {
+            width: 38px; height: 38px; border-radius: 11px;
+            display: grid; place-items: center; font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            color: #041018; font-weight: 900;
+        }
+        .brand small { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); letter-spacing: 0; }
+        .top-links { display: flex; gap: 18px; flex-wrap: wrap; }
+        .top-links a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+        .top-links a:hover { color: var(--cyan); }
+
+        .hero { padding: 56px 0 34px; }
+        .kicker {
+            display: inline-block; padding: 6px 13px; border-radius: 999px;
+            border: 1px solid rgba(0,229,255,.35); color: var(--cyan);
+            font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+            background: rgba(0,229,255,.07);
+        }
+        .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: 20px 0 14px; }
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero p { color: var(--muted); max-width: 720px; font-size: 1.08rem; margin: 0 0 26px; }
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+        .btn {
+            display: inline-block; padding: 12px 22px; border-radius: 12px;
+            font-weight: 700; text-decoration: none; font-size: .95rem;
+            transition: transform .15s ease, filter .15s ease, background .15s ease;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-grad { background: linear-gradient(90deg, var(--cyan), var(--violet)); color: #041018; }
+        .btn-grad:hover { filter: brightness(1.1); }
+        .btn-ghost { border: 1px solid var(--line); color: var(--text); }
+        .btn-ghost:hover { background: rgba(255,255,255,.05); }
+
+        section { padding: 34px 0; }
+        .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .section-head h2 { font-size: 1.7rem; margin: 0; }
+        .section-head p { color: var(--muted); margin: 0; }
+
+        .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .project {
+            display: flex; flex-direction: column; overflow: hidden;
+            background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+            border: 1px solid var(--line); border-radius: 20px;
+            transition: border-color .2s ease, transform .2s ease;
+        }
+        .project:hover { border-color: rgba(0,229,255,.4); transform: translateY(-3px); }
+        .shot { height: 230px; overflow: hidden; border-bottom: 1px solid var(--line); background: #0c1320; }
+        .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+        .project-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+        .project h3 { margin: 0; font-size: 1.3rem; }
+        .project p { margin: 0; color: var(--muted); font-size: .96rem; }
+        .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag {
+            font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+            color: var(--cyan); background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.2);
+        }
+        .tag.purple { color: #d8b4fe; background: rgba(168,85,247,.12); border-color: rgba(168,85,247,.25); }
+        .project-actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
+        .project-actions .btn { padding: 10px 16px; font-size: .88rem; }
+
+        .stack {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;
+        }
+        .stack-item {
+            background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+        }
+        .stack-item b { display: block; color: var(--cyan); font-size: 1.05rem; }
+        .stack-item span { color: var(--muted); font-size: .86rem; }
+
+        .note {
+            background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.25);
+            border-radius: 16px; padding: 18px 20px; color: #b9f3dd; font-size: .93rem;
+        }
+        .note b { color: #eafff7; }
+
+        footer {
+            margin-top: 30px; padding: 26px 0 34px; border-top: 1px solid var(--line);
+            color: var(--muted); font-size: .88rem;
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        }
+        footer a { color: var(--cyan); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header class="top">
+        <div class="brand">
+            <span class="brand-mark">D</span>
+            <span>Долгов Доминик<small>группа 405 · ПМ.09 · вариант 7</small></span>
+        </div>
+        <nav class="top-links">
+            <a href="#projects">Проекты</a>
+            <a href="#stack">Технологии</a>
+            <a href="https://github.com/Dok-ok/pm09-web-practice" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <span class="kicker">Учебная практика · ПМ.09</span>
+        <h1>Проектирование, разработка и оптимизация <span>веб-приложений</span></h1>
+        <p>Два учебных проекта, выполненных по варианту 7: сайт компьютерного клуба на CMS
+           и веб-приложение для отслеживания веса. На этой странице — интерактивные
+           демонстрационные версии обоих интерфейсов.</p>
+        <div class="hero-actions">
+            <a class="btn btn-grad" href="site/index.html">Открыть демо сайта</a>
+            <a class="btn btn-ghost" href="app/index.html">Открыть демо приложения</a>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="section-head">
+            <h2>Проекты</h2>
+            <p>Демо работают прямо в браузере, без сервера и базы данных</p>
+        </div>
+        <div class="projects">
+            <article class="project">
+                <div class="shot"><img src="assets/site-preview.jpg" alt="Главная страница сайта CYBER ARENA"></div>
+                <div class="project-body">
+                    <h3>Информационная система компьютерного клуба</h3>
+                    <div class="tags">
+                        <span class="tag">PHP 8</span>
+                        <span class="tag">MySQL</span>
+                        <span class="tag">CMS</span>
+                        <span class="tag purple">Адаптивная вёрстка</span>
+                    </div>
+                    <p>Публичный сайт клуба CYBER ARENA: тарифы, новости, онлайн-бронирование
+                       и собственная панель администратора с CRUD-операциями.</p>
+                    <div class="project-actions">
+                        <a class="btn btn-grad" href="site/index.html">Демо сайта</a>
+                        <a class="btn btn-ghost" href="site/admin.html">Демо CMS</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="project">
+                <div class="shot"><img src="assets/app-preview.jpg" alt="Экран объекта с графиком динамики веса"></div>
+                <div class="project-body">
+                    <h3>Приложение для отслеживания веса</h3>
+                    <div class="tags">
+                        <span class="tag">HTML · CSS · JS</span>
+                        <span class="tag">PHP</span>
+                        <span class="tag">MySQL</span>
+                        <span class="tag purple">SVG-график</span>
+                    </div>
+                    <p>Личный дневник веса: несколько объектов наблюдения, измерения в разное время,
+                       график динамики и история. В демо данные хранятся в браузере (localStorage).</p>
+                    <div class="project-actions">
+                        <a class="btn btn-grad" href="app/index.html">Демо приложения</a>
+                        <a class="btn btn-ghost" href="app/login.html">Войти в демо</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="stack">
+        <div class="section-head">
+            <h2>Стек и инструменты</h2>
+            <p>Использовано при выполнении практики</p>
+        </div>
+        <div class="stack">
+            <div class="stack-item"><b>HTML5 · CSS3</b><span>семантическая и адаптивная вёрстка</span></div>
+            <div class="stack-item"><b>JavaScript</b><span>SVG-график без внешних библиотек</span></div>
+            <div class="stack-item"><b>PHP 8 · PDO</b><span>серверная логика, безопасность</span></div>
+            <div class="stack-item"><b>MySQL · phpMyAdmin</b><span>базы данных и импорт дампов</span></div>
+            <div class="stack-item"><b>W3C Validator</b><span>проверка валидности HTML и CSS</span></div>
+            <div class="stack-item"><b>GitHub · Vercel</b><span>хранение кода и публикация демо</span></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="note">
+            <b>Важно:</b> на Vercel опубликована статическая демонстрационная версия интерфейсов.
+            Полные версии проектов на PHP + MySQL находятся в репозитории
+            <a href="https://github.com/Dok-ok/pm09-web-practice" target="_blank" rel="noopener" style="color:#7ee2a8">github.com/Dok-ok/pm09-web-practice</a>
+            (папки <code>site/</code> и <code>app/</code>) и разворачиваются на хостинге с поддержкой PHP 8 и MySQL.
+        </div>
+    </section>
+
+    <footer>
+        <span>© 2025 Долгов Доминик Романович, группа 405 · ГАПОУ «Тетюшский государственный колледж гражданской защиты»</span>
+        <span>Учебная практика ПМ.09 · вариант 7</span>
+    </footer>
+</div>
+</body>
+</html>

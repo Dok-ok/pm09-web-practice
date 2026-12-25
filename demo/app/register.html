@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — Трекер веса</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">⚖️</span> Трекер веса</a>
+        <nav class="main-nav" id="nav"></nav>
+    </div>
+</header>
+<main class="container">
+    <div class="card form-narrow">
+        <h1>Регистрация</h1>
+        <div id="form-error"></div>
+        <form id="register-form" novalidate>
+            <div class="form-group">
+                <label for="name">Имя</label>
+                <input type="text" id="name" name="name" placeholder="Как вас зовут" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" placeholder="Не менее 6 символов" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="password2">Повторите пароль</label>
+                <input type="password" id="password2" name="password2" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+        </form>
+        <p class="muted" style="margin-top:16px">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+    </div>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 Трекер веса. Учебная практика ПМ.09, вариант 7. Демо-версия интерфейса.</p>
+    </div>
+</footer>
+<script src="store.js"></script>
+<script>
+    WT.renderNav();
+    if (WT.currentUser()) location.replace('dashboard.html');
+
+    document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('name').value.trim();
+        var email = document.getElementById('email').value.trim();
+        var pass = document.getElementById('password').value;
+        var pass2 = document.getElementById('password2').value;
+        var err = document.getElementById('form-error');
+        var errors = [];
+        if (name.length < 2) errors.push('Укажите имя (не менее 2 символов).');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Введите корректный e-mail.');
+        if (pass.length < 6) errors.push('Пароль должен содержать не менее 6 символов.');
+        if (pass !== pass2) errors.push('Пароли не совпадают.');
+        if (errors.length) {
+            err.innerHTML = errors.map(function (x) { return '<div class="alert alert-error">' + WT.esc(x) + '</div>'; }).join('');
+            return;
+        }
+        var res = WT.register(name, email, pass);
+        if (res.error) {
+            err.innerHTML = '<div class="alert alert-error">' + WT.esc(res.error) + '</div>';
+            return;
+        }
+        WT.setFlash('Регистрация выполнена. Добро пожаловать, ' + res.user.name + '!');
+        location.href = 'dashboard.html';
+    });
+</script>
+</body>
+</html>
