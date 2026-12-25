@@ -10,7 +10,16 @@
 | **Информационная система компьютерного клуба** | Веб-сайт на CMS | PHP 8, MySQL (PDO), HTML5, CSS3, JavaScript | [`site/`](site/) |
 | **Приложение для отслеживания веса** | Веб-приложение | PHP 8, MySQL (PDO), HTML5, CSS3, JavaScript (SVG-график) | [`app/`](app/) |
 
-Онлайн-демо интерфейсов (статическая версия для Vercel): **https://pm09-dolgov.vercel.app/**
+🔗 **Онлайн-демо (Vercel):** https://pm09-web-practice.vercel.app/
+🔗 **Репозиторий (GitHub):** https://github.com/Dok-ok/pm09-web-practice
+
+| Раздел онлайн-демо | Ссылка |
+|---|---|
+| Лендинг с обзором проектов | https://pm09-web-practice.vercel.app/ |
+| Демо сайта компьютерного клуба | https://pm09-web-practice.vercel.app/site/index.html |
+| Демо CMS (панель администратора) | https://pm09-web-practice.vercel.app/site/admin.html |
+| Демо приложения «Трекер веса» | https://pm09-web-practice.vercel.app/app/index.html |
+| Вход в демо приложения | https://pm09-web-practice.vercel.app/app/login.html |
 
 > На Vercel размещена демонстрационная версия интерфейсов: сайт и CMS работают в браузере
 > (данные — в `localStorage`), приложение «Трекер веса» полностью интерактивно в браузере
@@ -75,12 +84,26 @@
 
 ## Демо для Vercel
 
-Папка `demo/` — статический сайт без серверной части. Деплой:
+Папка `demo/` — статический сайт без серверной части (HTML5 + CSS3 + JavaScript, без сборки и зависимостей).
+Опубликовано на Vercel: **https://pm09-web-practice.vercel.app/**.
+
+Повторный деплой после изменений:
 
 ```bash
+npm install -g vercel   # если Vercel CLI ещё не установлен
 cd demo
-vercel --prod
+vercel login
+vercel deploy --prod --yes --project pm09-web-practice
 ```
+
+Демо-данные:
+- сайт и CMS — хранятся в `localStorage` браузера (демо-вход в CMS не требуется);
+- приложение — `demo@example.com` / `demo1234` (также можно зарегистрировать новый аккаунт).
+
+## Проверка валидности
+
+HTML-страницы проверены валидатором W3C Markup Validation Service, CSS — Jigsaw CSS Validator
+(скриншоты проверок приведены в отчёте по учебной практике).
 
 ## Технологии
 
